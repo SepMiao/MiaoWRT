@@ -1,0 +1,11 @@
+
+# OpenWrt 本地编译产物和下载缓存
+/bin/
+/build_dir/
+/staging_dir/
+/dl/
+/tmp/
+/logs/
+
+# 本地签名私钥
+/private-key.pem

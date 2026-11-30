@@ -1,0 +1,43 @@
+#!/bin/sh
+
+set -eu
+config=/etc/apk/config
+option='^[[:blank:]]*allow-untrusted([[:space:]]|$)'
+
+case "${1:-}" in
+	list)
+		printf '%s\n' '{"status":{},"enable":{},"disable":{}}'
+		exit
+		;;
+	call)
+		case "${2:-}" in
+			status)
+				if [ ! -e "$config" ]; then
+					printf '%s\n' '{"enforced":true}'
+				elif grep -Eq "$option" "$config"; then
+					printf '%s\n' '{"enforced":false}'
+				else
+					status=$?
+					[ "$status" -eq 1 ] || exit "$status"
+					printf '%s\n' '{"enforced":true}'
+				fi
+				exit
+				;;
+			enable|disable) ;;
+			*) exit 1 ;;
+		esac
+		;;
+	*) exit 1 ;;
+esac
+
+temp=$(mktemp "${config}.XXXXXX")
+trap 'rm -f "$temp"' EXIT
+if [ -e "$config" ]; then
+	awk -v option="$option" '$0 !~ option' "$config" > "$temp"
+fi
+if [ "$2" = disable ]; then
+	printf '%s\n' allow-untrusted >> "$temp"
+fi
+chmod 0644 "$temp"
+mv -f "$temp" "$config"
+printf '%s\n' '{"saved":true}'

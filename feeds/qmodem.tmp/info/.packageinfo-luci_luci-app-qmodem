@@ -1,0 +1,61 @@
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r0
+Depends: +libc @(PACKAGE_luci-app-qmodem-next=n) +luci-compat +qmodem +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-any qmodem-luci-ui
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI support for QWRT Modem
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI support for QWRT Modem
+@@
+
+Package: luci-i18n-qmodem-ru
+Default: LUCI_LANG_ru||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-ru-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem - ru translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem - Русский (Russian)
+@@
+
+Package: luci-i18n-qmodem-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem - 简体中文 (Simplified Chinese)
+@@
+
+

@@ -1,0 +1,42 @@
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-next/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-next
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r4
+Depends: +libc +qmodem +qmodem-smsd +sms-forwarder-next +luci-base
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-next-any qmodem-luci-ui
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI Modern UI for QModem
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description:    LuCI modern (JavaScript) interface for QModem.
+@@
+
+Package: luci-i18n-qmodem-next-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-next
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-next-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-next - zh-cn translation
+Maintainer: 
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-next - 简体中文 (Simplified Chinese)
+@@
+
+

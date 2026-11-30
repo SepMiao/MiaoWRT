@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/qmodem_uplink_manager/Makefile
+
+Package: qmodem-uplink-manager
+Version: 1
+Depends: +libc +qmodem +firewall4 +nftables-json +conntrack +ip-full +jq +flock +rpcd +rpcd-mod-ucode +ucode-mod-fs +ucode-mod-uci
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-uplink-manager-any
+Section: net
+Category: Network
+Repository: base
+Title: Connection-based IPv4 uplink manager
+Maintainer: 
+Source: 
+License: GPL-2.0
+Type: ipkg
+Description: Connection-based IPv4 uplink manager
+@@
+
+

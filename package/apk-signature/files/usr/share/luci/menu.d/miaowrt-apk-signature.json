@@ -1,0 +1,13 @@
+{
+  "admin/miaowrt": {
+    "title": "MiaoWRT",
+    "order": 65,
+    "action": { "type": "firstchild" }
+  },
+  "admin/miaowrt/apk-signature": {
+    "title": "APK 签名校验",
+    "order": 10,
+    "action": { "type": "view", "path": "miaowrt/apk-signature" },
+    "depends": { "acl": ["miaowrt-apk-signature"] }
+  }
+}

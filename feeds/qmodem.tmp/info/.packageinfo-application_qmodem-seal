@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/qmodem-seal/Makefile
+
+Package: qmodem-seal
+Version: 3.4.0_rc3-r0
+Depends: +libc +libsodium
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-seal-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem encrypted feedback tool
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Encrypts QModem feedback for a maintainer recipient and derives a
+  reproducible recipient identity from a user-supplied recovery token.
+@@
+
+

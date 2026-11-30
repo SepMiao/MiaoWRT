@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/qmodem_settings/Makefile
+
+Package: qmodem-settings
+Version: 3.4.0_rc3-r0
+Depends: +libc +ubus +ubus-at-daemon +jsonfilter +jq
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-settings-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem modem settings coordinator
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Serializes modem startup settings, workarounds, and URC subscriptions.
+@@
+
+

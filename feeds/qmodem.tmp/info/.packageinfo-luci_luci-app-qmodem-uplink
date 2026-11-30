@@ -1,0 +1,42 @@
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-uplink/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-uplink
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-base +qmodem-uplink-manager
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-uplink-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: QModem IPv4 uplink balancing
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPL-2.0
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: QModem IPv4 uplink balancing
+@@
+
+Package: luci-i18n-qmodem-uplink-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-uplink
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-uplink-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-uplink - zh-cn translation
+Maintainer: 
+Source: 
+License: GPL-2.0
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-uplink - 简体中文 (Simplified Chinese)
+@@
+
+

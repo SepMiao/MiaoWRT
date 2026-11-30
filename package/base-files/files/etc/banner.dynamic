@@ -1,0 +1,124 @@
+#!/bin/sh
+
+# 固件名称与版本
+FIRMWARE_VERSION=$(
+    [ -r /etc/openwrt_release ] && . /etc/openwrt_release
+    printf '%s %s %s' \
+        "${DISTRIB_ID:-OpenWrt}" \
+        "${DISTRIB_VERSION_CODE:-未知}" \
+        "${DISTRIB_RELEASE:-未知}"
+)
+
+HOSTNAME=$(cat /proc/sys/kernel/hostname 2>/dev/null)
+USERNAME=$(id -un 2>/dev/null)
+HOSTNAME=${HOSTNAME:-MiaoWRT}
+USERNAME=${USERNAME:-root}
+
+# 运行时间
+UPTIME_SEC=$(awk '{print int($1)}' /proc/uptime)
+DAYS=$((UPTIME_SEC / 86400))
+HOURS=$((UPTIME_SEC % 86400 / 3600))
+MINS=$((UPTIME_SEC % 3600 / 60))
+SECS=$((UPTIME_SEC % 60))
+UPTIME="${DAYS}天 ${HOURS}时 ${MINS}分 ${SECS}秒"
+
+# CPU 使用率：间隔一秒采样
+read -r cpu_label cpu_user cpu_nice cpu_system cpu_idle cpu_iowait cpu_irq cpu_softirq cpu_steal cpu_rest < /proc/stat
+TOTAL_1=$((cpu_user + cpu_nice + cpu_system + cpu_idle + ${cpu_iowait:-0} + ${cpu_irq:-0} + ${cpu_softirq:-0} + ${cpu_steal:-0}))
+IDLE_1=$((cpu_idle + ${cpu_iowait:-0}))
+
+sleep 1
+
+read -r cpu_label cpu_user cpu_nice cpu_system cpu_idle cpu_iowait cpu_irq cpu_softirq cpu_steal cpu_rest < /proc/stat
+TOTAL_2=$((cpu_user + cpu_nice + cpu_system + cpu_idle + ${cpu_iowait:-0} + ${cpu_irq:-0} + ${cpu_softirq:-0} + ${cpu_steal:-0}))
+IDLE_2=$((cpu_idle + ${cpu_iowait:-0}))
+
+CPU_USAGE=$(awk -v total="$((TOTAL_2 - TOTAL_1))" \
+    -v idle="$((IDLE_2 - IDLE_1))" \
+    'BEGIN {
+        if (total > 0)
+            printf "%.1f", (total - idle) * 100 / total
+        else
+            printf "0.0"
+    }')
+
+# 温度
+CPU_TEMP="不支持"
+if [ -r /sys/class/thermal/thermal_zone0/temp ]; then
+    CPU_TEMP=$(awk '{printf "%.1f°C", $1 / 1000}' \
+        /sys/class/thermal/thermal_zone0/temp)
+fi
+
+# 内存使用率，优先按可用内存计算
+MEM_USAGE=$(awk '
+    /^MemTotal:/     { total = $2 }
+    /^MemAvailable:/ { available = $2; found = 1 }
+    /^MemFree:/      { free_mem = $2 }
+    /^Buffers:/      { buffers = $2 }
+    /^Cached:/       { cached = $2 }
+    END {
+        if (!found)
+            available = free_mem + buffers + cached
+        if (total > 0)
+            printf "%.1f", (total - available) * 100 / total
+        else
+            printf "0.0"
+    }
+' /proc/meminfo)
+
+# 存储使用率
+DISK_PATH=/
+[ -d /overlay ] && DISK_PATH=/overlay
+DISK_USAGE=$(df -P "$DISK_PATH" 2>/dev/null | awk 'NR == 2 {print $5}')
+DISK_USAGE=${DISK_USAGE:-未知}
+
+# 从 OpenWrt 逻辑接口读取地址，兼容 PPPoE 等接口
+WAN_IP4=""
+WAN_IP6=""
+LAN_IP4=""
+LAN_IP6=""
+
+if [ -r /lib/functions/network.sh ]; then
+    . /lib/functions/network.sh
+    network_get_ipaddr WAN_IP4 wan
+    network_get_ipaddr6 WAN_IP6 wan6
+    [ -n "$WAN_IP6" ] || network_get_ipaddr6 WAN_IP6 wan
+    network_get_ipaddr LAN_IP4 lan
+    network_get_ipaddr6 LAN_IP6 lan
+fi
+
+# LAN 地址备用读取
+[ -n "$LAN_IP4" ] || LAN_IP4=$(
+    ip -4 addr show dev br-lan 2>/dev/null |
+        awk '/inet / {split($2, a, "/"); print a[1]; exit}'
+)
+
+[ -n "$LAN_IP6" ] || LAN_IP6=$(
+    ip -6 addr show dev br-lan scope global 2>/dev/null |
+        awk '/inet6 / {split($2, a, "/"); print a[1]; exit}'
+)
+
+WAN_IP4=${WAN_IP4:-未获取}
+WAN_IP6=${WAN_IP6:-未获取}
+LAN_IP4=${LAN_IP4:-未获取}
+LAN_IP6=${LAN_IP6:-未获取}
+
+# 静态标志由 /etc/profile 中的 /etc/banner 显示
+printf '%s\n' '========================================================'
+printf '  主机名     :  %s\n' "$HOSTNAME"
+printf '  用户名     :  %s\n' "$USERNAME"
+printf '  运行时间   :  %s\n' "$UPTIME"
+printf '  固件版本   :  %s\n' "$FIRMWARE_VERSION"
+printf '  作者       :  %s\n' 'SepMiao'
+printf '  项目链接   :  %s\n' 'https://github.com/SepMiao/MiaoWRT'
+printf '%s\n' '--------------------------------------------------------'
+printf '  WAN IPv4   :  %s\n' "$WAN_IP4"
+printf '  WAN IPv6   :  %s\n' "$WAN_IP6"
+printf '  LAN IPv4   :  %s\n' "$LAN_IP4"
+printf '  LAN IPv6   :  %s\n' "$LAN_IP6"
+printf '%s\n' '--------------------------------------------------------'
+printf '  CPU 温度   :  %s\n' "$CPU_TEMP"
+printf '  CPU 使用率 :  %s%%\n' "$CPU_USAGE"
+printf '  内存使用率 :  %s%%\n' "$MEM_USAGE"
+printf '  硬盘使用率 :  %s\n' "$DISK_USAGE"
+printf '%s\n' '========================================================'

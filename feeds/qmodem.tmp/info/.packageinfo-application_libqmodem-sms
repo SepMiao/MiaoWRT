@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/libqmodem-sms/Makefile
+
+Package: libqmodem-sms
+Version: 3.4.0_rc3-r0
+Depends: +libc 
+Conflicts: 
+Menu-Depends: 
+Provides: @libqmodem-sms-any
+Section: libs
+Category: Libraries
+Repository: base
+Title: Shared QModem SMS codec
+Maintainer: 
+Source: 
+License: Apache-2.0
+Type: ipkg
+Description:   Shared GSM PDU encoder and decoder used by QModem SMS clients.
+@@
+
+

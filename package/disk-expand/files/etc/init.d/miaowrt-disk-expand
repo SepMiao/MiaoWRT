@@ -1,0 +1,6 @@
+#!/bin/sh /etc/rc.common
+START=95
+start() {
+ /usr/libexec/miaowrt-disk-maintenance result
+ [ ! -f /etc/miaowrt-disk-expand.pending ] || /usr/libexec/miaowrt-disk-expand boot >/dev/null 2>&1
+}

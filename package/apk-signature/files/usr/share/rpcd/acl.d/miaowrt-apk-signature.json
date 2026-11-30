@@ -1,0 +1,11 @@
+{
+  "miaowrt-apk-signature": {
+    "description": "Manage APK signature enforcement",
+    "read": {
+      "ubus": { "miaowrt.apk-signature": ["status"] }
+    },
+    "write": {
+      "ubus": { "miaowrt.apk-signature": ["enable", "disable"] }
+    }
+  }
+}

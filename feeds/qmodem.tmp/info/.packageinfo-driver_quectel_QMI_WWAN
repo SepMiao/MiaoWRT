@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/driver/quectel_QMI_WWAN/Makefile
+
+Package: kmod-qmi_wwan_q
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.5-r2
+Depends: +kmod-usb-net +kmod-usb-wdm
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_q-any
+Section: kernel
+Category: Kernel modules
+Title: Quectel Linux USB QMI WWAN Driver
+Maintainer: 
+Source: 
+Type: ipkg
+Kernel-Config: CONFIG_USB_USBNET CONFIG_USB_NET_DRIVERS CONFIG_USB_WDM
+Description:   Quectel Linux USB QMI WWAN Driver
+@@
+
+

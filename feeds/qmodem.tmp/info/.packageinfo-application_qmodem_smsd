@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/qmodem_smsd/Makefile
+
+Package: qmodem-smsd
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libblobmsg-json +libjson-c +libuci +libsqlite3 +libqmodem-sms +tom_modem +ubus-at-daemon +qmodem-settings
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-smsd-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem SMS service
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Event-driven QModem SMS service with direct and durable database modes.
+@@
+
+

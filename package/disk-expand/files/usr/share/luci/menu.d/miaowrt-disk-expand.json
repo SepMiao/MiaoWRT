@@ -1,0 +1,10 @@
+{
+  "admin/miaowrt": {
+    "title": "MiaoWRT", "order": 65, "action": { "type": "firstchild" }
+  },
+  "admin/miaowrt/disk-expand": {
+    "title": "系统与软件包扩容", "order": 20,
+    "action": { "type": "view", "path": "miaowrt/disk-expand" },
+    "depends": { "acl": ["miaowrt-disk-expand"] }
+  }
+}

@@ -1,0 +1,22 @@
+Source-Makefile: feeds/qmodem/application/voipd/Makefile
+
+Package: qmodem-voip
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libblobmsg-json +libjson-c +libuci +uci +jsonfilter +jshn +adb +alsa-lib +libsoxr +PACKAGE_libwebsockets-full:libwebsockets-full +!PACKAGE_libwebsockets-full:libwebsockets-openssl +px5g-mbedtls +kmod-usb-serial +kmod-usb-serial-option +kmod-usb-audio +flock
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-voip-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem VoIP daemon (experimental)
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Experimental QModem voice daemon. Owns the exclusive modem audio PCM fd and
+  drives call control through module profiles. SIP and web consumers attach to
+  the daemon's media socket.
+@@
+
+

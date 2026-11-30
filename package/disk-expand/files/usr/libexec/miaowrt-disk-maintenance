@@ -1,0 +1,129 @@
+#!/bin/sh
+# Prepare a one-shot GRUB entry; all filesystem repair runs in a separate RAM boot.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
+. /usr/share/libubox/jshn.sh
+base=/boot/grub
+archive=/usr/share/miaowrt/disk-maintenance.cpio.gz
+cfg=$base/grub.cfg
+envfile=$base/miaowrt-disk-expand.env
+err() { printf '%s\n' "$*"; exit 1; }
+check() {
+ if [ -d /sys/firmware/efi ]; then boot_mode=efi; else boot_mode=pc; fi
+ module_dir=/usr/share/miaowrt/grub-$boot_mode
+ [ "$(uname -m)" = x86_64 ] || err '自动内存维护目前仅支持 x86_64。'
+ [ -f "$archive" ] && [ -f "${archive%.gz}.kernel" ] || err '缺少内存维护镜像。'
+ [ "$(cat "${archive%.gz}.kernel")" = "$(uname -r)" ] || err '维护镜像与运行中的内核版本不匹配，请安装同一固件构建的软件包。'
+ for binary in grub-editenv blkid gzip ubus sysupgrade sha256sum; do command -v "$binary" >/dev/null || err "缺少工具：$binary"; done
+ gzip -t "$archive" || err '维护镜像损坏。'
+ [ -f "$cfg" ] && [ ! -L "$cfg" ] && [ -f /boot/vmlinuz ] || err '不支持此 GRUB 启动目录，需要 /boot/grub/grub.cfg 和 /boot/vmlinuz。'
+ boot_entry=$(awk '$5 == "/boot" {print $3; exit}' /proc/self/mountinfo)
+ [ -n "$boot_entry" ] || err '/boot 没有独立挂载。'
+ boot_type=$(awk '$2 == "/boot" {print $3; exit}' /proc/mounts)
+ case "$boot_type" in vfat|ext4) ;; *) err '自动维护需要独立的 FAT 或 ext4 启动分区。';; esac
+ bootdev=/dev/$(basename "$(readlink -f "/sys/dev/block/$boot_entry")")
+ boot_uuid=$(blkid -s UUID -o value "$bootdev")
+ case "$boot_uuid" in ''|*[!0-9a-fA-F-]*) err '无法识别启动分区 UUID。';; esac
+ if [ "$boot_mode" = efi ]; then
+  [ "$boot_type" = vfat ] || err 'UEFI 启动分区必须为 FAT。'
+  # The normal /boot is a bind of the partition's /boot subdirectory.
+  bootcheck=$(mktemp -d /tmp/miaowrt-bootcheck.XXXXXX) || err '无法创建启动程序检查目录。'
+  mount -t vfat -o rw,noatime "$bootdev" "$bootcheck" || { rmdir "$bootcheck"; err '无法检查 UEFI 启动程序。'; }
+  actual_grub_hash=$(sha256sum "$bootcheck/efi/boot/bootx64.efi" 2>/dev/null | cut -d' ' -f1)
+  umount "$bootcheck" || err '无法卸载启动程序检查目录。'
+  rmdir "$bootcheck"
+ else
+  [ -f "$base/core.img" ] || err '无法识别 BIOS GRUB core.img。'
+  actual_grub_hash=$(sha256sum "$base/core.img" | cut -d' ' -f1)
+ fi
+ [ -n "$actual_grub_hash" ] && grep -qx "$actual_grub_hash" "/usr/share/miaowrt/grub-$boot_mode.sha256" 2>/dev/null || err '当前启动方式的 GRUB 与维护模块不匹配，请安装同一固件构建的软件包。'
+ for module in disk extcmd loadenv; do [ -f "$module_dir/$module.mod" ] || err "缺少 $boot_mode GRUB 维护模块。"; done
+ # Keep the normal boot entries untouched. Accept the known OpenWrt layout only.
+ linux_line=$(awk '$1 == "linux" && $2 == "/boot/vmlinuz" {print; exit}' "$cfg")
+ [ -n "$linux_line" ] || err 'GRUB 中没有受支持的 OpenWrt 内核启动项。'
+ [ -z "$(printf '%s' "$linux_line" | tr -d 'A-Za-z0-9_ /.,:=+@%\t\r\n-')" ] || err '启动参数包含无法安全复制的字符。'
+ bytes=$(wc -c < "$archive")
+ free_k=$(df -Pk /boot | awk 'END {print $4}')
+ [ "$((free_k * 1024))" -ge "$((bytes + 2097152))" ] || err '启动分区空间不足，需维护镜像大小外加至少 2 MiB 空间。'
+ [ "$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)" -ge 131072 ] || err '可用内存不足 128 MiB。'
+}
+case "${1:-}" in
+ check) check; exit 0;;
+ prepare)
+  check
+  mkdir /tmp/miaowrt-disk-maintenance.lock 2>/dev/null || err '内存维护正在准备中。'
+  trap 'rm -f "$base/miaowrt-disk-expand.cpio.gz.new" "$base/grub.cfg.disk-expand.new"; rmdir /tmp/miaowrt-disk-maintenance.lock' EXIT
+  state=$(/usr/libexec/miaowrt-disk-expand status) || err '无法读取根分区状态。'
+  json_load "$state"
+  json_get_var supported supported
+  [ "$supported" = 1 ] || err '当前根分区不受支持。'
+  json_get_var rootdev device
+  json_get_var expected_bytes partition_bytes
+  # jshn exposes JSON doubles with a decimal suffix; geometry is integral bytes.
+  expected_bytes=$(printf '%s\n' "$expected_bytes" | awk '$0 ~ /^[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$/ && $0 >= 512 {printf "%.0f\n", $0}')
+  root_uuid=$(blkid -s UUID -o value "$rootdev")
+  rootnode=${rootdev##*/}
+  read expected_start < "/sys/class/block/$rootnode/start"
+  case "$root_uuid" in ''|*[!0-9a-fA-F-]*) err '无法识别根文件系统 UUID。';; esac
+  case "$expected_start:$expected_bytes" in *[!0-9:]*|:*|*:) err '根分区容量无效。';; esac
+  [ "$root_uuid" != "$boot_uuid" ] || err '根分区不能与启动分区相同。'
+  # Back up configuration before scheduling any change to boot selection.
+  sysupgrade -b /tmp/miaowrt-disk-expand-config.tgz >/tmp/miaowrt-disk-expand-backup.log 2>&1 || err '无法自动备份系统配置，已停止维护。'
+  cp /tmp/miaowrt-disk-expand-config.tgz "$base/miaowrt-disk-expand-config.tgz" || err '无法把配置备份写入启动分区。'
+  check
+  cp "$archive" "$base/miaowrt-disk-expand.cpio.gz.new" || err '写入维护镜像失败。'
+  gzip -t "$base/miaowrt-disk-expand.cpio.gz.new" || err '写入的维护镜像校验失败。'
+  mv "$base/miaowrt-disk-expand.cpio.gz.new" "$base/miaowrt-disk-expand.cpio.gz" || err '安装维护镜像失败。'
+  for module in disk extcmd loadenv; do
+   cp "$module_dir/$module.mod" "$base/miaowrt-$module.mod" || err '写入 GRUB 维护模块失败。'
+  done
+  [ -f "$base/grub.cfg.disk-expand.backup" ] || cp "$cfg" "$base/grub.cfg.disk-expand.backup" || err '无法备份 GRUB 配置。'
+  # Replace only this package's marked block, preserving all original entries.
+  awk '/^# BEGIN MIAOWRT DISK MAINTENANCE$/ {skip=1; next} /^# END MIAOWRT DISK MAINTENANCE$/ {skip=0; next} !skip {print}' "$cfg" > "$base/grub.cfg.disk-expand.new" || err '无法生成启动配置。'
+  (
+   set -e
+   echo '# BEGIN MIAOWRT DISK MAINTENANCE'
+   echo 'insmod /boot/grub/miaowrt-disk.mod'
+   echo 'insmod /boot/grub/miaowrt-loadenv.mod'
+   echo 'if [ -f /boot/grub/miaowrt-disk-expand.env ]; then'
+   echo ' load_env -f /boot/grub/miaowrt-disk-expand.env miaowrt_disk_once'
+   echo ' if [ "$miaowrt_disk_once" = 1 ]; then'
+   echo '  set miaowrt_disk_once=0'
+   echo '  if save_env -f /boot/grub/miaowrt-disk-expand.env miaowrt_disk_once; then'
+   echo '   set default=miaowrt-disk-maintenance'
+   echo '   menuentry "MiaoWRT automatic disk maintenance" --id miaowrt-disk-maintenance {'
+   # Remove normal root/init arguments; initramfs PID 1 must own the boot.
+   printf '%s\n' "$linux_line" | awk -v r="$root_uuid" -v b="$boot_uuid" -v s="$expected_start" -v n="$expected_bytes" -v t="$boot_type" '{printf "    linux /boot/vmlinuz"; for(i=3;i<=NF;i++) if($i !~ /^(root=|init=|rdinit=|noinitrd$|failsafe=)/) printf " %s", $i; printf " rdinit=/init miaowrt_root_uuid=%s miaowrt_boot_uuid=%s miaowrt_start=%s miaowrt_bytes=%s miaowrt_boot_type=%s\n", r,b,s,n,t}'
+   echo '    initrd /boot/grub/miaowrt-disk-expand.cpio.gz'
+   echo '   }'
+   echo '  fi'
+   echo ' fi'
+   echo 'fi'
+   echo '# END MIAOWRT DISK MAINTENANCE'
+  ) >> "$base/grub.cfg.disk-expand.new" || err '写入启动配置失败，原启动配置未替换。'
+  mv "$base/grub.cfg.disk-expand.new" "$cfg" || err '更新启动配置失败。'
+  rm -f "$base/miaowrt-disk-expand.result"
+  grub-editenv "$envfile" create || err '无法创建 GRUB 单次启动状态。'
+  grub-editenv "$envfile" set miaowrt_disk_once=1 || err '无法安排维护启动。'
+  grub-editenv "$envfile" list | grep -qx miaowrt_disk_once=1 || err 'GRUB 单次启动状态验证失败。'
+  touch /etc/miaowrt-disk-expand.maintenance || { grub-editenv "$envfile" unset miaowrt_disk_once; err '无法保存维护任务状态，已撤销维护启动。'; }
+  sync
+  ubus call service add '{"name":"miaowrt-disk-reboot","instances":{"reboot":{"command":["/bin/sh","-c","sleep 8; /sbin/reboot"]}}}' >/dev/null || {
+   grub-editenv "$envfile" unset miaowrt_disk_once
+   rm -f /etc/miaowrt-disk-expand.maintenance
+   err '无法安排自动重启，已撤销维护启动。'
+  }
+  ;;
+ result)
+  [ -f /etc/miaowrt-disk-expand.maintenance ] || exit 0
+  [ ! -f "$envfile" ] || grub-editenv "$envfile" unset miaowrt_disk_once
+  if [ -f "$base/miaowrt-disk-expand.log" ]; then cp "$base/miaowrt-disk-expand.log" /tmp/miaowrt-disk-expand.log; fi
+  if [ "$(cat "$base/miaowrt-disk-expand.result" 2>/dev/null)" = success ]; then
+   rm -f /etc/miaowrt-disk-expand.failed /etc/miaowrt-disk-expand.pending
+  else
+   touch /etc/miaowrt-disk-expand.failed
+   printf '%s\n' '自动内存维护未完成，已返回正常启动；未安排重复维护。' >> /tmp/miaowrt-disk-expand.log
+  fi
+  rm -f /etc/miaowrt-disk-expand.maintenance
+  ;;
+ *) exit 1;;
+esac

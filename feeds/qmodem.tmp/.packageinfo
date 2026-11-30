@@ -1,0 +1,1104 @@
+Source-Makefile: feeds/qmodem/application/libqmodem-sms/Makefile
+
+Package: libqmodem-sms
+Version: 3.4.0_rc3-r0
+Depends: +libc 
+Conflicts: 
+Menu-Depends: 
+Provides: @libqmodem-sms-any
+Section: libs
+Category: Libraries
+Repository: base
+Title: Shared QModem SMS codec
+Maintainer: 
+Source: 
+License: Apache-2.0
+Type: ipkg
+Description:   Shared GSM PDU encoder and decoder used by QModem SMS clients.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/modem_scan/Makefile
+
+Package: modem_scan
+Version: 3.4.0_rc3-r0
+Depends: +libc +libjson-c +tom_modem +sms-tool_q +ubus-at-daemon
+Conflicts: 
+Menu-Depends: 
+Provides: @modem_scan-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem scan daemon and client
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   C daemon and client for QModem device scan event scheduling.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/ndisc6/Makefile
+
+Package: ndisc6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @ndisc6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An ICMPv6 neighbour discovery tool
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An ICMPv6 neighbour discovery tools
+@@
+
+Package: rdisc6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @rdisc6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An ICMPv6 router discovery tool
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An ICMPv6 router discovery tool
+@@
+
+Package: traceroute6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @traceroute6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An IPv6-based traceroute implementation
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An IPv6-based traceroute implementation
+@@
+
+Package: rdnssd
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @rdnssd-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: DNS server discovery daemon
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: A recursive DNS server discovery daemon gathering
+information through stateless IPv6 autoconfiguration (RFC5006)
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qfirehose/Makefile
+
+Package: qfirehose
+Version: 1.4.21-r1
+Depends: +libc 
+Conflicts: 
+Menu-Depends: 
+Provides: @qfirehose-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: Quectel Firehose Recovery application
+Maintainer: Oskari Rauta <oskari.rauta@gmail.com>
+Source: 
+LicenseFiles: NOTICE
+URL: https://github.com/nippynetworks/qfirehose
+Type: ipkg
+Description:   Utility that is able to flash firmwares on Quectel's modems.
+  Usage: qfirehose -f FW_PATH
+  
+  Warning.
+
+   - Use of software is completely on your own risk.
+     Flashing wrong firmware or failed flash can brick your modem permanently.
+     Avoid flashing, if device works without issues and updated firmware does not contain new necessary changes.
+     Do not flash, if you are not willing to take this risk or do not know what you are doing.
+
+   - After succesful flashing, you should use terminal to issue factory reset for modem settings with AT&F command.
+
+   - mPCIe users (mostly): If modem has completely disappeared after succesful flashing, reason might be that some firmware updates
+     set default mode to USB3 which is unsupported by some mPCIe slots, in this case, you should connect it to USB
+     port using mPCIe -> USB adapter, even most of cheap chinese modules can reveal device. After this you should issue
+     a command to use USB2, which may vary between models, but on most Quectel modems is: AT+QUSBCFG="SS",0
+     Changing value on end of AT command 0 to 1, selects USB3 instead. Refer to documents of your modem.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem/Makefile
+
+Package: qmodem
+Version: 3.4.0_rc3-r0
+Depends: +libc +kmod-usb2 +kmod-usb3 +kmod-usb-serial +kmod-usb-serial-option +kmod-usb-serial-qualcomm +kmod-usb-net +kmod-usb-acm +kmod-usb-wdm +kmod-usb-net-cdc-ether +kmod-usb-net-cdc-mbim +kmod-usb-net-rndis +kmod-usb-net-cdc-ncm +kmod-usb-net-huawei-cdc-ncm +ubus-at-daemon +qmodem-settings +tom_modem +terminfo +sms-tool_q +modem_scan +jq +flock +bc +coreutils +coreutils-stat +xxd +PACKAGE_qmodem_INCLUDE_SEAL:qmodem-seal +usbutils +PACKAGE_qmodem_INCLUDE_rdisc6:rdisc6 +PACKAGE_qmodem_INCLUDE_ndisc6:ndisc6 +PACKAGE_qmodem_INCLUDE_generic-qmi-wwan:kmod-usb-net-qmi-wwan +PACKAGE_qmodem_INCLUDE_vendor-qmi-wwan:kmod-qmi_wwan_q +PACKAGE_qmodem_INCLUDE_vendor-qmi-wwan:kmod-qmi_wwan_f +PACKAGE_qmodem_INCLUDE_vendor-qmi-wwan:kmod-qmi_wwan_s +PACKAGE_qmodem_INCLUDE_nss-qmi-wwan:kmod-rmnet-nss +PACKAGE_qmodem_INCLUDE_nss-qmi-wwan:kmod-qmi_wwan_q_nss +PACKAGE_qmodem_VENDOR_MHI_PCIe_DRIVER:kmod-pcie_mhi +PACKAGE_qmodem_GENERIC_MHI_PCIe_DRIVER:kmod-mhi-net +PACKAGE_qmodem_GENERIC_MHI_PCIe_DRIVER:kmod-mhi-pci-generic +PACKAGE_qmodem_GENERIC_MHI_PCIe_DRIVER:kmod-mhi-wwan-ctrl +PACKAGE_qmodem_GENERIC_MHI_PCIe_DRIVER:kmod-mhi-wwan-mbim +PACKAGE_qmodem_NSS_MHI_PCIe_DRIVER:kmod-rmnet-nss +PACKAGE_qmodem_NSS_MHI_PCIe_DRIVER:kmod-pcie_mhi_nss +PACKAGE_qmodem_INCLUDE_ADD_PCI_SUPPORT:pciutils +PACKAGE_qmodem_INCLUDE_ADD_MTK_T7XX_SUPPORT:umbim +PACKAGE_qmodem_INCLUDE_ADD_MTK_T7XX_SUPPORT:kmod-mtk-t7xx +PACKAGE_qmodem_INCLUDE_ADD_QFIREHOSE_SUPPORT:qfirehose +PACKAGE_qmodem_USE_TOM_CUSTOMIZED_QUECTEL_CM:quectel-CM-5G-M +PACKAGE_qmodem_USING_QWRT_QUECTEL_CM_5G:quectel-CM-5G +PACKAGE_qmodem_USING_NORMAL_QUECTEL_CM:quectel-cm
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem scripts
+Maintainer: 
+Source: 
+Type: ipkg
+Description: 	QModem scripts
+@@
+Config:
+	config PACKAGE_qmodem_INCLUDE_SEAL
+		bool "Include encrypted feedback support (qmodem-seal)"
+		default y
+		help
+		  Build and install qmodem-seal. When omitted, qmodem_collect
+		  falls back to an explicitly marked unencrypted archive.
+
+	choice
+		prompt "IPv6 Neighbor Discovery Selection"
+		default PACKAGE_qmodem_INCLUDE_ndisc6
+
+		config PACKAGE_qmodem_INCLUDE_ndisc6
+			bool "Include ndisc6 for IPv6 Neighbor Discovery"
+
+		config PACKAGE_qmodem_INCLUDE_rdisc6
+			bool "Include rdisc6 for IPv6 Router Discovery"
+
+		config PACKAGE_qmodem_INCLUDE_no_ndisc_rdisc6
+			bool "Do not include any IPv6 Neighbor/Router Discovery tool"
+	endchoice
+
+	choice
+		prompt "Qualcomm QMI WWAN Driver Selection"
+		default PACKAGE_qmodem_INCLUDE_vendor-qmi-wwan
+
+		config PACKAGE_qmodem_INCLUDE_vendor-qmi-wwan
+			bool "Vendor QMI driver"
+
+		config PACKAGE_qmodem_INCLUDE_generic-qmi-wwan
+			bool "Generic QMI driver"
+
+		config PACKAGE_qmodem_INCLUDE_nss-qmi-wwan
+			bool "NSS QMI driver"
+			depends on TARGET_qualcommax_ipq807x || TARGET_qualcommax_ipq50xx
+	endchoice
+
+	choice
+		prompt "MHI PCIe Modem Driver Selection"
+		default PACKAGE_qmodem_VENDOR_MHI_PCIe_DRIVER
+		depends on PACKAGE_qmodem_INCLUDE_ADD_PCI_SUPPORT
+
+		config PACKAGE_qmodem_VENDOR_MHI_PCIe_DRIVER
+			bool "Use Vendor MHI PCIe Driver"
+
+		config PACKAGE_qmodem_GENERIC_MHI_PCIe_DRIVER
+			bool "Use Generic MHI PCIe Driver"
+
+		config PACKAGE_qmodem_NSS_MHI_PCIe_DRIVER
+			bool "Use NSS MHI PCIe Driver"
+			depends on TARGET_qualcommax_ipq807x || TARGET_qualcommax_ipq50xx
+	endchoice
+
+	choice
+		prompt "Quectel Connect Manager Selection"
+		default PACKAGE_qmodem_USE_TOM_CUSTOMIZED_QUECTEL_CM
+
+		config PACKAGE_qmodem_USE_TOM_CUSTOMIZED_QUECTEL_CM
+			bool "Tom customized Quectel CM"
+
+		config PACKAGE_qmodem_USING_QWRT_QUECTEL_CM_5G
+			bool "QWRT Quectel-CM-5G"
+
+		config PACKAGE_qmodem_USING_NORMAL_QUECTEL_CM
+			bool "NORMAL Quectel-CM"
+	endchoice
+
+	config PACKAGE_qmodem_INCLUDE_ADD_PCI_SUPPORT
+		bool "Add PCIe Modem SUPPORT"
+		default n
+
+	config PACKAGE_qmodem_INCLUDE_ADD_MTK_T7XX_SUPPORT
+		bool "Add MTK-T7XX Modem PCI SUPPORT"
+		default n
+
+	config PACKAGE_qmodem_INCLUDE_ADD_QFIREHOSE_SUPPORT
+		bool "Add Qfirehose SUPPORT"
+		default n
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem-seal/Makefile
+
+Package: qmodem-seal
+Version: 3.4.0_rc3-r0
+Depends: +libc +libsodium
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-seal-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem encrypted feedback tool
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Encrypts QModem feedback for a maintainer recipient and derives a
+  reproducible recipient identity from a user-supplied recovery token.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem_monitor/Makefile
+
+Package: qmodem_monitor
+Version: 3.4.0_rc3-r0
+Depends: +libc +qmodem +flock +jq
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem_monitor-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem Network Monitor scripts
+Maintainer: 
+Source: 
+Type: ipkg
+Description: 	QModem Network Monitor scripts
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem_settings/Makefile
+
+Package: qmodem-settings
+Version: 3.4.0_rc3-r0
+Depends: +libc +ubus +ubus-at-daemon +jsonfilter +jq
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-settings-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem modem settings coordinator
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Serializes modem startup settings, workarounds, and URC subscriptions.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem_sipd/Makefile
+
+Package: qmodem-sipd
+Version: 3.4.0_rc3-r0
+Depends: +libc +uci +jsonfilter +jshn +rpcd +ucode +ucode-mod-uci +ucode-mod-fs +libubus +libubox +libblobmsg-json +libjson-c +libuci +libopenssl +libpj +libpjlib-util +libpjsip +libpjsip-ua +libsoxr +alsa-lib
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-sipd-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem SIP transport service (experimental)
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Independent SIP transport service for the QModem voice and SMS daemons.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem_smsd/Makefile
+
+Package: qmodem-smsd
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libblobmsg-json +libjson-c +libuci +libsqlite3 +libqmodem-sms +tom_modem +ubus-at-daemon +qmodem-settings
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-smsd-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem SMS service
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Event-driven QModem SMS service with direct and durable database modes.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/qmodem_uplink_manager/Makefile
+
+Package: qmodem-uplink-manager
+Version: 1
+Depends: +libc +qmodem +firewall4 +nftables-json +conntrack +ip-full +jq +flock +rpcd +rpcd-mod-ucode +ucode-mod-fs +ucode-mod-uci
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-uplink-manager-any
+Section: net
+Category: Network
+Repository: base
+Title: Connection-based IPv4 uplink manager
+Maintainer: 
+Source: 
+License: GPL-2.0
+Type: ipkg
+Description: Connection-based IPv4 uplink manager
+@@
+
+
+Source-Makefile: feeds/qmodem/application/quectel_CM_5G_M/Makefile
+
+Package: quectel-CM-5G-M
+Version: 3.4.0_rc3-r0
+Depends: +libc +libjson-c
+Conflicts: 
+Menu-Depends: 
+Provides: @quectel-CM-5G-M-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: quectel-CM-5G app building test with metric option ( -M )
+Maintainer: 
+Source: 
+Type: ipkg
+Description: 	quectel-CM-5G app building test
+@@
+
+
+Source-Makefile: feeds/qmodem/application/sms-tool_q/Makefile
+
+Package: sms-tool_q
+Version: 3.4.0_rc3-r0
+Depends: +libc 
+Conflicts: 
+Menu-Depends: 
+Provides: @sms-tool_q-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: sms tool
+Maintainer: 
+Source: 
+URL: https://github.com/obsy/sms_tool
+Type: ipkg
+Description: 	SMS Tool for 3G/4G/5G modem
+@@
+
+
+Source-Makefile: feeds/qmodem/application/sms_forwarder/Makefile
+
+Package: sms-forwarder
+Version: 3.4.0_rc3-r0
+Depends: +libc +tom_modem +jq +curl +libjson-c
+Conflicts: 
+Menu-Depends: 
+Provides: @sms-forwarder-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: SMS Forward Service
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   SMS forward service for QModem that supports multiple forwarding methods:
+  - Telegram Bot
+  - ServerChan
+  - Generic Webhook
+  - Custom Script
+@@
+
+
+Source-Makefile: feeds/qmodem/application/sms_forwarder_next/Makefile
+
+Package: sms-forwarder-next
+Version: 3.4.0_rc3-r0
+Depends: +libc +tom_modem +jq +curl +ucode +ucode-mod-ubus +ucode-mod-uci
+Conflicts: 
+Menu-Depends: 
+Provides: @sms-forwarder-next-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: SMS Forward Service
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   SMS forward service for QModem that supports multiple forwarding methods:
+  - Telegram Bot
+  - ServerChan
+  - Generic Webhook
+  - Custom Script
+  - SIP MESSAGE
+@@
+
+
+Source-Makefile: feeds/qmodem/application/tom_modem/Makefile
+
+Package: tom_modem
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libjson-c +libblobmsg-json +libqmodem-sms +PACKAGE_tom_modem_ENABLE_UBUS_DAEMON:ubus-at-daemon
+Conflicts: 
+Menu-Depends: 
+Provides: @tom_modem-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: Fujr Modem Communite Tool
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Modem Communite Tool for 5G modem (By Fujr)
+@@
+Config:
+	config PACKAGE_tom_modem_EARLY_RETURN
+		bool "Early return"
+		default y
+	config PACKAGE_tom_modem_ENABLE_UBUS_DAEMON
+		bool "Enable UBUS daemon support"
+		default y
+		help
+		  Enable UBUS daemon support for tom_modem.
+		  When disabled, compiles tom_modem_v1 (TTY-only mode).
+		  When enabled, allows switching between TTY and UBUS with -u flag.
+@@
+
+
+Source-Makefile: feeds/qmodem/application/ubus_at_daemon/Makefile
+
+Package: ubus-at-daemon
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libblobmsg-json +libjson-c
+Conflicts: 
+Menu-Depends: 
+Provides: @ubus-at-daemon-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: Ubus AT Command Daemon
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   A ubus daemon for handling AT commands with OpenWRT
+@@
+
+
+Source-Makefile: feeds/qmodem/application/voipd/Makefile
+
+Package: qmodem-voip
+Version: 3.4.0_rc3-r0
+Depends: +libc +libubus +libubox +libblobmsg-json +libjson-c +libuci +uci +jsonfilter +jshn +adb +alsa-lib +libsoxr +PACKAGE_libwebsockets-full:libwebsockets-full +!PACKAGE_libwebsockets-full:libwebsockets-openssl +px5g-mbedtls +kmod-usb-serial +kmod-usb-serial-option +kmod-usb-audio +flock
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-voip-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem VoIP daemon (experimental)
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Experimental QModem voice daemon. Owns the exclusive modem audio PCM fd and
+  drives call control through module profiles. SIP and web consumers attach to
+  the daemon's media socket.
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/fibocom_QMI_WWAN/Makefile
+
+Package: kmod-qmi_wwan_f
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.0-r5
+Depends: +kmod-usb-net +kmod-usb-wdm
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_f-any
+Section: kernel
+Category: Kernel modules
+Title: Fibocom Linux USB QMI WWAN Driver
+Maintainer: 
+Source: 
+Type: ipkg
+Kernel-Config: CONFIG_USB_SUPPORT=y CONFIG_USB_USBNET CONFIG_USB_NET_DRIVERS CONFIG_USB_WDM
+Description:   Fibocom Linux USB QMI WWAN Driver
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/nss/quectel_MHI_nss/Makefile
+
+Package: kmod-pcie_mhi_nss
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.3.8-r3
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) @PCI_SUPPORT +kmod-rmnet-nss
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-pcie_mhi_nss-any
+Section: kernel
+Category: Kernel modules
+Title: Kernel PCIe driver for MHI device
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Kernel module for register a custom pciemhi platform device.
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/nss/quectel_QMI_WWAN_nss/Makefile
+
+Package: kmod-qmi_wwan_q_nss
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.2.9-r2
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) +kmod-usb-net +kmod-usb-wdm +kmod-rmnet-nss
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_q_nss-any
+Section: kernel
+Category: Kernel modules
+Title: QMI WWAN driver for Quectel modules
+Maintainer: 
+Source: 
+Type: ipkg
+Description: QMI WWAN driver for Quectel modules
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/nss/rmnet-nss/Makefile
+
+Package: kmod-rmnet-nss
+Submenu: Network Devices
+Version: <LINUX_VERSION>.1.0-r1
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) +kmod-qca-nss-drv +@NSS_DRV_RMNET_ENABLE +@NSS_DRV_C2C_ENABLE
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-rmnet-nss-any
+Section: kernel
+Category: Kernel modules
+Title: RmNet QCA NSS support
+Maintainer: 
+Source: 
+Type: ipkg
+Description: RmNet QCA NSS support
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/quectel_MHI/Makefile
+
+Package: kmod-pcie_mhi
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.4-r1
+Depends: 
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-pcie_mhi-any
+Section: kernel
+Category: Kernel modules
+Title: Kernel pcie driver for MHI device
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Kernel module for register a custom pciemhi platform device.
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/quectel_QMI_WWAN/Makefile
+
+Package: kmod-qmi_wwan_q
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.5-r2
+Depends: +kmod-usb-net +kmod-usb-wdm
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_q-any
+Section: kernel
+Category: Kernel modules
+Title: Quectel Linux USB QMI WWAN Driver
+Maintainer: 
+Source: 
+Type: ipkg
+Kernel-Config: CONFIG_USB_USBNET CONFIG_USB_NET_DRIVERS CONFIG_USB_WDM
+Description:   Quectel Linux USB QMI WWAN Driver
+@@
+
+
+Source-Makefile: feeds/qmodem/driver/simcom_QMI_WWAN/Makefile
+
+Package: kmod-qmi_wwan_s
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.0-r2
+Depends: +kmod-usb-net +kmod-usb-wdm
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_s-any
+Section: kernel
+Category: Kernel modules
+Title: Simcom Linux USB QMI WWAN Driver
+Maintainer: 
+Source: 
+Type: ipkg
+Kernel-Config: CONFIG_USB_USBNET CONFIG_USB_NET_DRIVERS CONFIG_USB_WDM
+Description:   Simcom Linux USB QMI WWAN Driver
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r0
+Depends: +libc @(PACKAGE_luci-app-qmodem-next=n) +luci-compat +qmodem +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-any qmodem-luci-ui
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI support for QWRT Modem
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI support for QWRT Modem
+@@
+
+Package: luci-i18n-qmodem-ru
+Default: LUCI_LANG_ru||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-ru-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem - ru translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem - Русский (Russian)
+@@
+
+Package: luci-i18n-qmodem-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-hc/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-hc
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc @TARGET_mediatek_mt7981_DEVICE_hc-g80||TARGET_mediatek_filogic_DEVICE_hc-g80 +luci-app-qmodem +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-hc-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: Luci qwrt modem sim switch
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: Luci qwrt modem sim switch
+@@
+
+Package: luci-i18n-qmodem-hc-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-hc
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-hc-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-hc - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-hc - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-monitor/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-monitor
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +qmodem +qmodem_monitor +luci-base +luci-app-qmodem-next
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-monitor-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI App for QModem Monitor Configuration(JS Luci Only)
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI App for QModem Monitor Configuration(JS Luci Only)
+@@
+
+Package: luci-i18n-qmodem-monitor-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-monitor
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-monitor-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-monitor - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-monitor - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-mwan/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-mwan
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-app-qmodem +luci-app-mwan3 +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-mwan-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: Luci qwrt modem mwan support
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: Luci qwrt modem mwan support
+@@
+
+Package: luci-i18n-qmodem-mwan-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-mwan
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-mwan-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-mwan - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-mwan - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-next/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-next
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r4
+Depends: +libc +qmodem +qmodem-smsd +sms-forwarder-next +luci-base
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-next-any qmodem-luci-ui
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI Modern UI for QModem
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description:    LuCI modern (JavaScript) interface for QModem.
+@@
+
+Package: luci-i18n-qmodem-next-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-next
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-next-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-next - zh-cn translation
+Maintainer: 
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-next - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-sms/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-sms
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-app-qmodem +qmodem-smsd +sms-forwarder-next +libubus-lua +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-sms-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: Luci qwrt modem sms support
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: Luci qwrt modem sms support
+@@
+
+Package: luci-i18n-qmodem-sms-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-sms
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-sms-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-sms - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-sms - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-ttl/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-ttl
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-app-qmodem +luci-lua-runtime
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-ttl-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: Luci qwrt modem ttl support
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: Luci qwrt modem ttl support
+@@
+
+Package: luci-i18n-qmodem-ttl-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-ttl
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-ttl-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-ttl - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-ttl - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-ttlfw4/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-ttlfw4
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-base
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-ttlfw4-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI App for QModem TTL Configuration (JS LuCI / fw4 Only)
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI App for QModem TTL Configuration (JS LuCI / fw4 Only)
+@@
+
+Package: luci-i18n-qmodem-ttlfw4-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-ttlfw4
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-ttlfw4-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-ttlfw4 - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-ttlfw4 - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-uplink/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-uplink
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +luci-base +qmodem-uplink-manager
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-uplink-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: QModem IPv4 uplink balancing
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPL-2.0
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: QModem IPv4 uplink balancing
+@@
+
+Package: luci-i18n-qmodem-uplink-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-uplink
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-uplink-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-uplink - zh-cn translation
+Maintainer: 
+Source: 
+License: GPL-2.0
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-uplink - 简体中文 (Simplified Chinese)
+@@
+
+
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-voip/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-voip
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r0
+Depends: +libc +qmodem-voip +luci-base
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-voip-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI support for experimental QModem voice
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI support for experimental QModem voice
+@@
+
+Package: luci-i18n-qmodem-voip-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-voip
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-voip-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-voip - zh-cn translation
+Maintainer: 
+Source: 
+License: GPL-3.0-or-later
+LicenseFiles: LICENSE
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-voip - 简体中文 (Simplified Chinese)
+@@
+
+

@@ -1,0 +1,23 @@
+Source-Makefile: feeds/qmodem/application/sms_forwarder/Makefile
+
+Package: sms-forwarder
+Version: 3.4.0_rc3-r0
+Depends: +libc +tom_modem +jq +curl +libjson-c
+Conflicts: 
+Menu-Depends: 
+Provides: @sms-forwarder-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: SMS Forward Service
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   SMS forward service for QModem that supports multiple forwarding methods:
+  - Telegram Bot
+  - ServerChan
+  - Generic Webhook
+  - Custom Script
+@@
+
+

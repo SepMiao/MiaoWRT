@@ -1,0 +1,19 @@
+Source-Makefile: feeds/qmodem/driver/nss/quectel_QMI_WWAN_nss/Makefile
+
+Package: kmod-qmi_wwan_q_nss
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.2.9-r2
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) +kmod-usb-net +kmod-usb-wdm +kmod-rmnet-nss
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-qmi_wwan_q_nss-any
+Section: kernel
+Category: Kernel modules
+Title: QMI WWAN driver for Quectel modules
+Maintainer: 
+Source: 
+Type: ipkg
+Description: QMI WWAN driver for Quectel modules
+@@
+
+

@@ -1,0 +1,94 @@
+#!/bin/sh
+# PID 1 in a separate initramfs. The disk root is never mounted during repair.
+export PATH=/bin:/sbin:/usr/sbin LC_ALL=C
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs tmpfs /dev
+mknod /dev/console c 5 1
+mknod /dev/null c 1 3
+exec </dev/console >/dev/console 2>&1
+root_uuid= boot_uuid= expected_start= expected_bytes= boot_type=vfat
+for option in $(cat /proc/cmdline); do
+ case "$option" in
+  miaowrt_root_uuid=*) root_uuid=${option#*=};;
+  miaowrt_boot_uuid=*) boot_uuid=${option#*=};;
+  miaowrt_start=*) expected_start=${option#*=};;
+  miaowrt_boot_type=*) boot_type=${option#*=};;
+  miaowrt_bytes=*) expected_bytes=${option#*=};;
+ esac
+done
+log=/tmp/maintenance.log
+: > "$log"
+boot_mounted=0
+finish() {
+ result=$1
+ if [ "$boot_mounted" = 1 ]; then
+  cat "$log" > /boot/boot/grub/miaowrt-disk-expand.log
+  printf '%s\n' "$result" > /boot/boot/grub/miaowrt-disk-expand.result
+  sync
+  umount /boot
+ fi
+ sync
+ reboot -f
+ sleep 10
+ echo b > /proc/sysrq-trigger
+ while :; do sleep 10; done
+}
+# UUIDs and numeric geometry come from the preflight, never from device names.
+case "$root_uuid:$boot_uuid" in *[!0-9a-fA-F:-]*|:*|*:) finish failed;; esac
+case "$expected_start:$expected_bytes" in *[!0-9:]*|:*|*:) finish failed;; esac
+for module in nls_base nls_cp437 nls_iso8859-1 fat vfat; do
+ for file in /lib/modules/*/"$module.ko"; do
+  [ ! -f "$file" ] || insmod "$file" >> "$log" 2>&1
+ done
+done
+count=0
+while [ "$count" -lt 60 ]; do
+ for node in /sys/class/block/*; do
+  [ -r "$node/dev" ] || continue
+  read devno < "$node/dev"
+  [ -e "/dev/${node##*/}" ] || mknod "/dev/${node##*/}" b "${devno%:*}" "${devno#*:}"
+ done
+ rootdev=$(blkid -t "UUID=$root_uuid" -o device)
+ bootdev=$(blkid -t "UUID=$boot_uuid" -o device)
+ [ -n "$rootdev" ] && [ -n "$bootdev" ] && break
+ sleep 1
+ count=$((count + 1))
+done
+# Multiple matches (or the same partition for root and boot) are rejected.
+case "$rootdev:$bootdev" in *' '*|*'
+'*|:*|*:) finish failed;; esac
+[ "$rootdev" != "$bootdev" ] || finish failed
+case "$boot_type" in vfat|ext4) ;; *) finish failed;; esac
+mount -t "$boot_type" -o rw "$bootdev" /boot || finish failed
+boot_mounted=1
+printf '%s\n' 'Entered RAM maintenance; original root is not mounted.' >> "$log"
+name=${rootdev##*/}
+[ -r "/sys/class/block/$name/start" ] || finish failed
+read actual_start < "/sys/class/block/$name/start"
+read actual_sectors < "/sys/class/block/$name/size"
+[ "$actual_start" = "$expected_start" ] && [ "$((actual_sectors * 512))" = "$expected_bytes" ] || {
+ echo 'Partition identity/geometry changed; refusing disk writes.' >> "$log"; finish failed;
+}
+read root_devno < "/sys/class/block/$name/dev"
+awk -v n="$root_devno" '$3 == n {found=1} END {exit !found}' /proc/self/mountinfo && {
+ echo 'Target is mounted; refusing repair.' >> "$log"; finish failed;
+}
+# Automatic correction is explicitly covered by the LuCI maintenance confirmation.
+e2fsck -f -y "$rootdev" >> "$log" 2>&1
+check=$?
+case "$check" in 0|1) ;; *) echo "e2fsck failed: $check" >> "$log"; finish failed;; esac
+resize2fs "$rootdev" >> "$log" 2>&1 || finish failed
+e2fsck -f -y "$rootdev" >> "$log" 2>&1
+check=$?
+case "$check" in 0|1) ;; *) finish failed;; esac
+info=$(dumpe2fs -h "$rootdev" 2>> "$log") || finish failed
+blocks=$(printf '%s\n' "$info" | awk '/^Block count:/ {print $3}')
+size=$(printf '%s\n' "$info" | awk '/^Block size:/ {print $3}')
+case "$blocks:$size" in *[!0-9:]*|:*|*:) finish failed;; esac
+[ "$size" -gt 0 ] || finish failed
+[ "$((blocks * size))" = "$((expected_bytes / size * size))" ] || {
+ echo 'Filesystem capacity verification failed.' >> "$log"; finish failed;
+}
+echo 'Offline repair and full filesystem growth verified.' >> "$log"
+finish success

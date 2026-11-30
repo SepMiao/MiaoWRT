@@ -1,0 +1,20 @@
+Source-Makefile: feeds/qmodem/application/qmodem_sipd/Makefile
+
+Package: qmodem-sipd
+Version: 3.4.0_rc3-r0
+Depends: +libc +uci +jsonfilter +jshn +rpcd +ucode +ucode-mod-uci +ucode-mod-fs +libubus +libubox +libblobmsg-json +libjson-c +libuci +libopenssl +libpj +libpjlib-util +libpjsip +libpjsip-ua +libsoxr +alsa-lib
+Conflicts: 
+Menu-Depends: 
+Provides: @qmodem-sipd-any
+Section: utils
+Category: Utilities
+Repository: base
+Title: QModem SIP transport service (experimental)
+Maintainer: 
+Source: 
+License: GPL-2.0-or-later
+Type: ipkg
+Description:   Independent SIP transport service for the QModem voice and SMS daemons.
+@@
+
+

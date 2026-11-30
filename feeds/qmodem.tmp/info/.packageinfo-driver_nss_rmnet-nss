@@ -1,0 +1,19 @@
+Source-Makefile: feeds/qmodem/driver/nss/rmnet-nss/Makefile
+
+Package: kmod-rmnet-nss
+Submenu: Network Devices
+Version: <LINUX_VERSION>.1.0-r1
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) +kmod-qca-nss-drv +@NSS_DRV_RMNET_ENABLE +@NSS_DRV_C2C_ENABLE
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-rmnet-nss-any
+Section: kernel
+Category: Kernel modules
+Title: RmNet QCA NSS support
+Maintainer: 
+Source: 
+Type: ipkg
+Description: RmNet QCA NSS support
+@@
+
+

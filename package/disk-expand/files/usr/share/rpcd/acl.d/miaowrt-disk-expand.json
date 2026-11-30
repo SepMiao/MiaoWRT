@@ -1,0 +1,7 @@
+{
+  "miaowrt-disk-expand": {
+    "description": "Inspect and expand the ext4 package partition",
+    "read": { "ubus": { "miaowrt.disk-expand": ["status"] } },
+    "write": { "ubus": { "miaowrt.disk-expand": ["expand", "auto"] } }
+  }
+}

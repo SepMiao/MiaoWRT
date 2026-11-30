@@ -1,0 +1,19 @@
+Source-Makefile: feeds/qmodem/driver/nss/quectel_MHI_nss/Makefile
+
+Package: kmod-pcie_mhi_nss
+Submenu: WWAN Support
+Version: <LINUX_VERSION>.1.3.8-r3
+Depends: @(TARGET_qualcommax_ipq807x||TARGET_qualcommax_ipq50xx) @PCI_SUPPORT +kmod-rmnet-nss
+Conflicts: 
+Menu-Depends: 
+Provides: @kmod-pcie_mhi_nss-any
+Section: kernel
+Category: Kernel modules
+Title: Kernel PCIe driver for MHI device
+Maintainer: 
+Source: 
+Type: ipkg
+Description:   Kernel module for register a custom pciemhi platform device.
+@@
+
+

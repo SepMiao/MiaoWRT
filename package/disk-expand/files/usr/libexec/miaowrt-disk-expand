@@ -1,0 +1,227 @@
+#!/bin/sh
+# Only grow a directly mounted ext4 primary/GPT partition. Never move data.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH LC_ALL=C
+. /usr/share/libubox/jshn.sh
+pending=/etc/miaowrt-disk-expand.pending
+failed=/etc/miaowrt-disk-expand.failed
+last_error=/etc/miaowrt-disk-expand.last-error
+save_error() { printf '%s\n' "$error" > "$last_error"; }
+filesystem_failed() {
+ [ -f "$failed" ] || {
+  [ -f "$pending" ] && grep -Eq 'While checking for on-line resizing support|Filesystem does not support online resizing|Not enough reserved gdt blocks' /tmp/miaowrt-disk-expand.log 2>/dev/null
+ }
+}
+
+fail() { error="$*"; return 1; }
+inspect() {
+ error=
+ disk=
+ device=
+ # This mode expands the ext4 root shared by system, packages and configuration.
+ mountpoint=/
+ entry=$(awk '$5 == "/" { print $3; exit }' /proc/self/mountinfo)
+ fstype=$(awk '$2 == "/" { print $3; exit }' /proc/mounts)
+ [ "$fstype" = ext4 ] || { fail '当前模式仅支持 ext4 根文件系统，系统与软件包必须共用同一根分区。'; return 1; }
+ overlay_entry=$(awk '$5 == "/overlay" { print $3; exit }' /proc/self/mountinfo)
+ [ -z "$overlay_entry" ] || [ "$overlay_entry" = "$entry" ] || { fail '检测到独立的 /overlay 挂载，系统和软件包没有共用根分区，不能使用此模式。'; return 1; }
+ syspath=$(readlink -f "/sys/dev/block/$entry")
+ [ -r "$syspath/partition" ] || { fail '无法识别系统与软件包共用的根分区。'; return 1; }
+ number=$(cat "$syspath/partition")
+ diskname=$(basename "$(dirname "$syspath")")
+ device=/dev/$(basename "$syspath")
+ disk=/dev/$diskname
+ [ -b "$device" ] && [ -b "$disk" ] || { fail '分区设备不存在。'; return 1; }
+ command -v parted >/dev/null 2>&1 || { fail '未安装 parted，请先执行 apk add parted resize2fs。'; return 1; }
+ command -v resize2fs >/dev/null 2>&1 || { fail '未安装 resize2fs，请先执行 apk add parted resize2fs。'; return 1; }
+ command -v dumpe2fs >/dev/null 2>&1 || { fail '未安装 dumpe2fs，无法验证 ext4 实际容量，请先执行 apk add parted resize2fs dumpe2fs。'; return 1; }
+ read_errors=$(mktemp /tmp/miaowrt-disk-expand-read.XXXXXX) || { fail '无法创建分区表读取日志，请检查 /tmp 空间。'; return 1; }
+ table=$(parted -m -s "$disk" unit s print free 2>"$read_errors")
+ read_result=$?
+ read_detail=$(head -c 2048 "$read_errors")
+ rm -f "$read_errors"
+ if [ "$read_result" -ne 0 ]; then
+  fail "无法读取分区表（$disk，退出码 $read_result）：${read_detail:-parted 未返回错误详情}"
+  return 1
+ fi
+ label=$(printf '%s\n' "$table" | awk -F: 'NR == 2 { print $6 }')
+ case "$label" in gpt|msdos) ;; *) fail '仅支持 GPT 或 MBR 分区表。'; return 1;; esac
+ if [ "$label" = msdos ] && [ "$number" -gt 4 ]; then
+  fail '暂不支持 MBR 逻辑分区。'; return 1
+ fi
+ geometry=$(printf '%s\n' "$table" | awk -F: -v n="$number" '$1 == n && $5 != "free;" {gsub(/s/, "", $2); gsub(/s/, "", $3); print $2, $3; exit}')
+ [ -n "$geometry" ] || { fail '无法读取目标分区大小。'; return 1; }
+ start=${geometry% *}
+ end=${geometry#* }
+ case "$start:$end" in *[!0-9:]*|:*|*:) fail '分区表返回的扇区范围无效。'; return 1;; esac
+ # Only the free extent immediately following this partition is eligible.
+ target=$(printf '%s\n' "$table" | awk -F: -v end="$end" '$5 == "free;" {gsub(/s/, "", $2); gsub(/s/, "", $3); if ($2 == end + 1) { print $3; exit }}')
+ [ -n "$target" ] || target=$end
+ sector=$(cat "/sys/class/block/$diskname/queue/logical_block_size")
+ partition_bytes=$(( (end - start + 1) * sector ))
+ available_bytes=$(( (target - end) * sector ))
+ capacity_bytes=$(( partition_bytes + available_bytes ))
+ kernel_start=$(cat "$syspath/start")
+ [ "$((kernel_start * 512))" -eq "$((start * sector))" ] || { fail '内核与分区表记录的起始位置不同，请停止操作并检查磁盘。'; return 1; }
+ kernel_partition_bytes=$(( $(cat "$syspath/size") * 512 ))
+ [ "$kernel_partition_bytes" -le "$partition_bytes" ] || { fail '内核识别容量大于分区表容量，可能发生过分区缩小。请停止扩容并检查磁盘，避免越过分区边界写入。'; return 1; }
+ fs_info=$(dumpe2fs -h "$device" 2>/dev/null) || { fail '无法读取 ext4 超级块，不能验证文件系统容量。'; return 1; }
+ fs_blocks=$(printf '%s\n' "$fs_info" | awk -F: '/^Block count:/ {gsub(/[[:space:]]/, "", $2); print $2; exit}')
+ fs_block_size=$(printf '%s\n' "$fs_info" | awk -F: '/^Block size:/ {gsub(/[[:space:]]/, "", $2); print $2; exit}')
+ case "$fs_blocks:$fs_block_size" in *[!0-9:]*|:*|*:) fail 'ext4 超级块容量无效。'; return 1;; esac
+ [ "$fs_blocks" -gt 0 ] && [ "$fs_block_size" -gt 0 ] || { fail 'ext4 超级块容量无效。'; return 1; }
+ filesystem_size_bytes=$((fs_blocks * fs_block_size))
+ [ "$filesystem_size_bytes" -le "$partition_bytes" ] || { fail '文件系统大于分区，可能已被截断，请停止扩容并离线检查。'; return 1; }
+ expected_filesystem_bytes=$((partition_bytes / fs_block_size * fs_block_size))
+ filesystem_grow_bytes=$((capacity_bytes / fs_block_size * fs_block_size - filesystem_size_bytes))
+ usage=$(df -Pk "$mountpoint" | awk 'END {print $2 ":" $4}')
+ case "$usage" in *[!0-9:]*|:*|*:) fail '无法读取根文件系统可用容量。'; return 1;; esac
+ filesystem_bytes=$(( ${usage%:*} * 1024 ))
+ filesystem_free_bytes=$(( ${usage#*:} * 1024 ))
+ if [ "$kernel_partition_bytes" -lt "$partition_bytes" ]; then
+  phase=reboot_required
+ elif [ "$filesystem_size_bytes" -lt "$expected_filesystem_bytes" ]; then
+  phase=filesystem_pending
+ elif [ "$available_bytes" -gt 0 ]; then
+  phase=partition_pending
+ else
+  phase=complete
+ fi
+
+}
+report() {
+ json_init
+ json_add_boolean supported "$supported"
+ json_add_string version 'v1.0.0'
+ json_add_string boot_mode "$([ -d /sys/firmware/efi ] && echo UEFI || echo BIOS)"
+ json_add_string log "$(tail -40 /tmp/miaowrt-disk-expand.log 2>/dev/null | head -c 8192)"
+ if [ -z "${error:-}" ] && [ "${phase:-}" != complete ] && [ -s "$last_error" ]; then
+  error=$(head -c 2048 "$last_error")
+ fi
+ if [ -z "${error:-}" ] && [ "${phase:-}" != complete ] && filesystem_failed; then
+  error='分区表与文件系统扩容尚未全部完成：上次在线扩容失败，请检查日志及 dmesg。若为扩容元数据异常，需要在救援系统中离线检查修复；单纯重启不会修复。'
+ fi
+ json_add_string message "${error:-}"
+ json_add_string disk "${disk:-}"
+ json_add_string phase "${phase:-unsupported}"
+ json_add_boolean maintenance_scheduled "$([ -f /etc/miaowrt-disk-expand.maintenance ] && echo 1 || echo 0)"
+ json_add_string layout "shared-ext4-root"
+ if [ "$supported" = 1 ]; then
+  json_add_string device "$device"
+  json_add_string mountpoint "$mountpoint"
+  json_add_double kernel_partition_bytes "$kernel_partition_bytes"
+  json_add_double filesystem_size_bytes "$filesystem_size_bytes"
+  json_add_double filesystem_grow_bytes "$filesystem_grow_bytes"
+  json_add_double partition_bytes "$partition_bytes"
+  json_add_double available_bytes "$available_bytes"
+  json_add_double capacity_bytes "$capacity_bytes"
+  json_add_double filesystem_bytes "$filesystem_bytes"
+  json_add_double filesystem_free_bytes "$filesystem_free_bytes"
+ fi
+ json_add_boolean pending "$([ "${phase:-}" = reboot_required ] && echo 1 || echo 0)"
+ json_add_boolean filesystem_failed "$([ "${phase:-}" != complete ] && filesystem_failed && echo 1 || echo 0)"
+ json_add_boolean success "${success:-0}"
+ json_dump
+}
+case "${1:-}" in
+ auto|expand)
+  mkdir /tmp/miaowrt-disk-expand-auto.lock 2>/dev/null || { supported=0; error='自动扩容任务已在运行。'; report; exit; }
+  trap 'rmdir /tmp/miaowrt-disk-expand-auto.lock' EXIT
+  [ ! -f /etc/miaowrt-disk-expand.maintenance ] || { supported=0; error='已安排维护启动，请等待自动重启。'; report; exit; }
+  rm -f "$last_error"
+  supported=0
+  inspect || { save_error; report; exit; }
+  supported=1
+  if [ "$phase" = complete ]; then success=1; report; exit; fi
+  preparation=$(/usr/libexec/miaowrt-disk-maintenance check 2>&1) || {
+   error="自动维护未能启动：$preparation"; save_error; report; exit;
+  }
+  result=$("$0" grow)
+  json_load "$result"
+  json_get_var done success
+  [ "$done" != 1 ] || { printf '%s\n' "$result"; exit; }
+  # A successful maintenance preflight does not mean an arbitrary partition error is repairable.
+  inspect || { supported=0; report; exit; }
+  [ "$phase" = filesystem_pending ] || [ "$phase" = reboot_required ] || {
+   error='分区未达到预期状态，停止自动维护。'; save_error; report; exit;
+  }
+  preparation=$(/usr/libexec/miaowrt-disk-maintenance prepare 2>&1) || {
+   error="自动维护未能启动：$preparation"; save_error; report; exit;
+  }
+  phase=maintenance_scheduled
+  error='已安排自动内存维护。路由器即将重启，离线检查修复并扩大 ext4，然后自动返回 OpenWrt，无需 SSH 或再次确认。'
+  report
+  ;;
+ status)
+  supported=0
+  inspect && supported=1
+  report
+  ;;
+ grow|boot)
+  if [ "$1" = boot ]; then
+   [ -f "$pending" ] || exit 0
+   if filesystem_failed; then
+    touch "$failed"
+    rm -f "$pending"
+    exit 0
+   fi
+  fi
+  # mkdir provides an atomic lock across concurrent RPC requests.
+  mkdir /tmp/miaowrt-disk-expand.lock 2>/dev/null || { supported=0; error='扩容正在进行，请稍后刷新。'; report; exit; }
+  trap 'rmdir /tmp/miaowrt-disk-expand.lock' EXIT
+  supported=0
+  inspect || { report; exit; }
+  supported=1
+  if [ "$phase" = complete ]; then
+   rm -f "$pending" "$failed"
+   success=1
+   report; exit
+  fi
+  # Persist intent even if an earlier run already enlarged the partition.
+  printf '%s\n' "$device" > "$pending" || { error='无法保存扩容状态。'; report; exit; }
+  rm -f "$failed"
+  : > /tmp/miaowrt-disk-expand.log
+  if [ "$available_bytes" -gt 0 ]; then
+   # Save intent before changing the table; the boot hook retries filesystem growth.
+   touch "$pending" || { error='无法保存扩容状态。'; report; exit; }
+   sync
+   parted -m -s -f "$disk" unit s resizepart "$number" "${target}s" >/tmp/miaowrt-disk-expand.log 2>&1
+   # A busy mounted disk may report a reread error after writing the table.
+   newgeometry=$(parted -m -s "$disk" unit s print 2>/dev/null | awk -F: -v n="$number" '$1 == n && $5 != "free;" {gsub(/s/, "", $2); gsub(/s/, "", $3); print $2, $3; exit}')
+   if [ "$newgeometry" != "$start $target" ]; then
+    rm -f "$pending"
+    error='分区未扩容成功，请查看 /tmp/miaowrt-disk-expand.log。'
+    report; exit
+   fi
+   partprobe "$disk" >>/tmp/miaowrt-disk-expand.log 2>&1 || true
+  fi
+  expected=$(( (target - start + 1) * sector ))
+  actual=$(( $(cat "$syspath/size") * 512 ))
+  if [ "$actual" -lt "$expected" ]; then
+   inspect || supported=0
+   error='分区已扩大，但内核尚未识别新容量。请重启以重新读取分区；启动后会尝试扩大 ext4，请回来确认结果。'
+   report; exit
+  fi
+  if resize2fs "$device" >>/tmp/miaowrt-disk-expand.log 2>&1; then
+   # A zero exit status alone is insufficient: verify the superblock and table.
+   if inspect && [ "$phase" = complete ]; then
+    rm -f "$pending" "$failed"
+    success=1
+   else
+    touch "$failed"
+    rm -f "$pending"
+    supported=0
+    inspect && supported=1
+    error='resize2fs 返回成功，但实际容量验证未通过；不能认定扩容完成，请检查日志。'
+   fi
+  else
+   touch "$failed"
+   rm -f "$pending"
+   inspect || supported=0
+   dmesg 2>/dev/null | grep -iE 'ext4|resize' | tail -20 >>/tmp/miaowrt-disk-expand.log
+   error='分区与 ext4 文件系统未全部扩容完成，可能已部分扩大。系统、软件包和配置仍共用当前 ext4 可用容量。请检查 /tmp/miaowrt-disk-expand.log；reserved block 位置异常需要离线修复，重启不能修复此问题。'
+  fi
+  report
+  ;;
+ *) exit 1;;
+esac

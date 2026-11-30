@@ -1,0 +1,4 @@
+Makefile text eol=lf
+files/rm500u-web.init text eol=lf
+files/rm500u-web.config text eol=lf
+files/luci/usr/libexec/rpcd/miaowrt.rm500u text eol=lf

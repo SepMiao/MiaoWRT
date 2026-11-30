@@ -1,0 +1,10 @@
+#!/bin/sh
+case "$1" in
+ list) echo '{"status":{},"expand":{},"auto":{}}';;
+ call)
+  case "$2" in
+   status|expand|auto) exec /usr/libexec/miaowrt-disk-expand "$2";;
+   *) exit 1;;
+  esac;;
+ *) exit 1;;
+esac

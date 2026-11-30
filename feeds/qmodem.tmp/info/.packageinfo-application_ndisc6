@@ -1,0 +1,76 @@
+Source-Makefile: feeds/qmodem/application/ndisc6/Makefile
+
+Package: ndisc6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @ndisc6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An ICMPv6 neighbour discovery tool
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An ICMPv6 neighbour discovery tools
+@@
+
+Package: rdisc6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @rdisc6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An ICMPv6 router discovery tool
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An ICMPv6 router discovery tool
+@@
+
+Package: traceroute6
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @traceroute6-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: An IPv6-based traceroute implementation
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: An IPv6-based traceroute implementation
+@@
+
+Package: rdnssd
+Submenu: IPv6 discovery tools
+Version: 1.0.2-r1
+Depends: +libc +libpthread +librt
+Conflicts: 
+Menu-Depends: 
+Provides: @rdnssd-any
+Section: ipv6
+Category: IPv6
+Repository: base
+Title: DNS server discovery daemon
+Maintainer: 
+Source: ndisc6-1.0.2.tar.bz2
+URL: http://www.remlab.net/ndisc6/
+Type: ipkg
+Description: A recursive DNS server discovery daemon gathering
+information through stateless IPv6 autoconfiguration (RFC5006)
+@@
+
+

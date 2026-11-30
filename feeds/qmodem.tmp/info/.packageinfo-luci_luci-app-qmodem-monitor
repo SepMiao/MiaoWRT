@@ -1,0 +1,42 @@
+Source-Makefile: feeds/qmodem/luci/luci-app-qmodem-monitor/Makefile
+Build-Depends: lua/host luci-base/host LUCI_CSSTIDY:csstidy/host LUCI_SRCDIET:luasrcdiet/host 
+
+Package: luci-app-qmodem-monitor
+Submenu: 3. Applications
+Version: 3.4.0_rc3-r1
+Depends: +libc +qmodem +qmodem_monitor +luci-base +luci-app-qmodem-next
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-app-qmodem-monitor-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: LuCI App for QModem Monitor Configuration(JS Luci Only)
+Maintainer: OpenWrt LuCI community
+Source: 
+License: GPLv3
+URL: https://github.com/openwrt/luci
+Type: ipkg
+Description: LuCI App for QModem Monitor Configuration(JS Luci Only)
+@@
+
+Package: luci-i18n-qmodem-monitor-zh-cn
+Default: LUCI_LANG_zh_Hans||(ALL&&m)
+Version: x
+Depends: +libc luci-app-qmodem-monitor
+Conflicts: 
+Menu-Depends: 
+Provides: @luci-i18n-qmodem-monitor-zh-cn-any
+Section: luci
+Category: LuCI
+Repository: base
+Title: luci-app-qmodem-monitor - zh-cn translation
+Maintainer: Tom <fjrcn@outlook.com>
+Source: 
+License: GPLv3
+Type: ipkg
+Hidden: 1
+Description:     Translation for luci-app-qmodem-monitor - 简体中文 (Simplified Chinese)
+@@
+
+
